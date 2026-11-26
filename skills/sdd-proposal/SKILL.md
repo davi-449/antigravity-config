@@ -63,11 +63,11 @@ Crie a pasta da spec: `specs/<id>-<slug>/`.
 <step number="2" name="Geração dos Documentos da Spec">
 O líder consolida o plano em `specs/<id>/`:
 
-1. **`proposal.md`**:
-   - Problema detalhado
-   - Solução proposta
-   - Especialistas envolvidos
-   - Riscos e mitigação
+1. **`proposal.md`** (seguindo `skills/sdd-proposal/templates/proposal-template.md`):
+   - Tipo de Demanda (`Nova Feature | Correção | Alteração`)
+   - **O que EU QUERO (Goals mensuráveis)** e **O que EU NÃO QUERO (Non-Goals explícitos)**
+   - Tabela **Do Pedido ao Resultado Esperado (Pré → Pós → Como Checar)** ligando cada item ao estado atual, resultado observável e comando de verificação
+   - Especialistas envolvidos + Riscos e mitigação
 
 2. **`design.md`**:
    - Fluxo de dados e arquitetura

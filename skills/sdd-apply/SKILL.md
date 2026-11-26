@@ -79,7 +79,7 @@ Gera `specs/<id>/changeset.json` catalogando explicitamente arquivos `owned` e `
 </step>
 
 <step number="6" name="Hard Stop">
-Apresente o resumo das tarefas executadas, evidências registradas e status das issues. PARE imediatamente.
+Apresente o resumo das tarefas executadas, evidências registradas, status das issues e o bloco **`Como Checar na Prática (Resultado Esperado vs. Obtido)`** com uma tabela (`O que foi pedido | Resultado Esperado | Como Checar | Resultado Obtido`) contendo os comandos reais para o usuário validar. PARE imediatamente.
 
 > "Implementação concluída e verificada com sucesso. Para auditar e commitar com higiene: `/sdd-archive <id>`."
 </step>

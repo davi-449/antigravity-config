@@ -65,3 +65,9 @@ powershell -ExecutionPolicy Bypass -File scripts/deploy-to-projects.ps1
 ```
 
 Primeiro rode `scripts/sync-global.ps1 -DryRun` para ver a cópia global. Os scripts preservam arquivos personalizados: atualizam apenas uma versão anterior comprovada do mesmo arquivo canônico e relatam conflitos. `deploy-to-projects.ps1` aceita `-ProjectName <nome>` para testar um projeto antes da propagação geral.
+
+Para validar os dois modos de execução (Dry-Run sem destruição + Sandbox destrutivo efêmero com checagem de idempotência):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-test-matrix.ps1
+```

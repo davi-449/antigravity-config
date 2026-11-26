@@ -75,4 +75,4 @@ if ($syncExit -eq 0) { $errors.Add('Global conflict should produce a nonzero exi
 if ($deployExit -eq 0) { $errors.Add('Project conflict should produce a nonzero exit code.') }
 
 [PSCustomObject]@{ status=$(if ($errors.Count) { 'FALHOU' } else { 'PASSOU' }); errors=@($errors); fixture=$caseRoot } | ConvertTo-Json -Depth 4
-if ($errors.Count) { exit 1 }
+if ($errors.Count) { exit 1 } else { exit 0 }

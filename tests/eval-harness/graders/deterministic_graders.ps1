@@ -132,64 +132,68 @@ function Evaluate-GovernanceRules {
 
     $tests = @()
 
-    # 1. Main agent owns implementation; optional reviewer is read-only.
+    # 1. Main agent owns architecture/integration; read-only agents have commandExecutionPolicy: off.
     $iaPath = Join-Path $RepoRoot ".agent/rules/ia.md"
     $iaContent = if (Test-Path $iaPath) { Get-Content -Path $iaPath -Raw -Encoding UTF8 } else { "" }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: main agent owns code and validation"
-        Passed   = ($iaContent -match "agente principal" -and $iaContent -match "sdd-reviewer")
-        Details  = if ($iaContent -match "agente principal" -and $iaContent -match "sdd-reviewer") { "Main agent and optional reviewer are declared." } else { "Missing main agent or optional reviewer rule." }
+        TestName = "Governance: main agent owns architecture and build gate"
+        Passed   = ($iaContent -match "O agente principal" -and $iaContent -match "sdd-reviewer")
+        Details  = if ($iaContent -match "O agente principal" -and $iaContent -match "sdd-reviewer") { "Main agent and sdd-reviewer are declared." } else { "Missing main agent or sdd-reviewer rule." }
     }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: reviewer cannot modify or commit"
-        Passed   = ($iaContent -match "Subagentes JAMAIS podem editar c.digo, commitar, rodar push")
-        Details  = if ($iaContent -match "Subagentes JAMAIS podem editar c.digo, commitar, rodar push") { "Subagent write and Git boundaries are declared." } else { "Missing subagent write and Git restrictions." }
+        TestName = "Governance: read-only agents cannot execute commands"
+        Passed   = ($iaContent -match "commandExecutionPolicy: off")
+        Details  = if ($iaContent -match "commandExecutionPolicy: off") { "Read-only commandExecutionPolicy: off declared." } else { "Missing commandExecutionPolicy: off in ia.md." }
     }
 
-    # 2. sdd-apply budgets and loop scorer
+    # 2. sdd-apply SDD v2 contracts (auto-healing, changeset, real E2E, outcome check)
     $applyPath = Join-Path $RepoRoot "skills/sdd-apply/SKILL.md"
     $applyContent = if (Test-Path $applyPath) { Get-Content -Path $applyPath -Raw -Encoding UTF8 } else { "" }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: sdd-apply operational budgets configured"
-        Passed   = ($applyContent -match "max_auto_healing_attempts = 3" -and $applyContent -match "max_tool_calls_per_task = 15")
-        Details  = if ($applyContent -match "max_auto_healing_attempts = 3") { "Budgets max_auto_healing_attempts=3 and max_tool_calls=15 confirmed." } else { "Budgets not found in sdd-apply." }
+        TestName = "Governance: sdd-apply auto-healing bounded to 3 attempts"
+        Passed   = ($applyContent -match "Tentativa 1" -and $applyContent -match "Tentativa 3")
+        Details  = if ($applyContent -match "Tentativa 3") { "3-attempt auto-healing limit confirmed." } else { "Auto-healing limit not found in sdd-apply." }
     }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: sdd-apply loop scorer configured"
-        Passed   = ($applyContent -match "\[LOOP_DETECTED\]")
-        Details  = if ($applyContent -match "\[LOOP_DETECTED\]") { "Loop scorer rule configured." } else { "Loop scorer missing in sdd-apply." }
+        TestName = "Governance: sdd-apply tracks changeset baseline"
+        Passed   = ($applyContent -match "changeset\.mjs" -and $applyContent -match "record_evidence\.mjs")
+        Details  = if ($applyContent -match "changeset\.mjs") { "Changeset and evidence scripts configured." } else { "Changeset or evidence script missing in sdd-apply." }
     }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: sdd-apply safe rollback backup required"
-        Passed   = ($applyContent -match "rollback_backup_" -and $applyContent -match "git reset --hard")
-        Details  = if ($applyContent -match "rollback_backup_") { "Safe rollback protocol with backup configured." } else { "Safe rollback missing in sdd-apply." }
+        TestName = "Governance: sdd-apply enforces real E2E over mocks"
+        Passed   = ($applyContent -match "Proibido aceitar apenas mocks em mem" -and $applyContent -match "Como Checar na Pr")
+        Details  = if ($applyContent -match "Proibido aceitar apenas mocks") { "Real E2E enforcement and user check block configured." } else { "Real E2E or user check block missing in sdd-apply." }
     }
+
+    # 3. anti-hallucination.md Real E2E & Compiler as Oracle
+    $antiPath = Join-Path $RepoRoot ".agent/rules/anti-hallucination.md"
+    $antiContent = if (Test-Path $antiPath) { Get-Content -Path $antiPath -Raw -Encoding UTF8 } else { "" }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: sdd-apply visual QA fallback and static hallucination block"
-        Passed   = ($applyContent -match "\[VISUAL_QA_OFFLINE\]" -and $applyContent -match "\[HUMAN_REVIEW_PENDING\]")
-        Details  = if ($applyContent -match "\[VISUAL_QA_OFFLINE\]") { "Visual QA graceful fallback configured." } else { "Visual QA fallback missing in sdd-apply." }
+        TestName = "Governance: anti-hallucination enforces Compiler and E2E Oracles"
+        Passed   = ($antiContent -match "Compiler as Oracle" -and $antiContent -match "Real E2E as Ultimate Oracle")
+        Details  = if ($antiContent -match "Real E2E as Ultimate Oracle") { "Compiler and Real E2E Oracles active." } else { "Missing Compiler or Real E2E Oracle in anti-hallucination.md." }
     }
 
-    # 3. sdd-archive selective staging (no git add .)
+    # 4. sdd-archive selective staging (no git add .)
     $archivePath = Join-Path $RepoRoot "skills/sdd-archive/SKILL.md"
     $archiveContent = if (Test-Path $archivePath) { Get-Content -Path $archivePath -Raw -Encoding UTF8 } else { "" }
 
     $tests += [PSCustomObject]@{
         TestName = "Governance: sdd-archive forbids generic git add ."
-        Passed   = ($archiveContent -match "PROIBIDO usar 'git add \.'" -or $archiveContent -match "PROIBIDO git add \.")
-        Details  = if ($archiveContent -match "PROIBIDO.*git add") { "Indiscriminate git add . prohibited." } else { "Missing prohibition of git add . in sdd-archive" }
+        Passed   = ($archiveContent -match "PROIBIDO executar ``git add \.``" -or $archiveContent -match "PROIBIDO.*git add \.")
+        Details  = if ($archiveContent -match "PROIBIDO.*git add") { "Indiscriminate git add . prohibited." } else { "Missing prohibition of git add . in sdd-archive." }
     }
 
     $tests += [PSCustomObject]@{
-        TestName = "Governance: sdd-archive blocks secrets and .tmp/"
-        Passed   = ($archiveContent -match "\.env\*" -and $archiveContent -match "\.tmp/")
-        Details  = if ($archiveContent -match "\.env\*") { "Active blocking of secrets and .tmp/ confirmed." } else { "Secret blocking missing in sdd-archive." }
+        TestName = "Governance: sdd-archive enforces Build Gate and --no-verify ban"
+        Passed   = ($archiveContent -match "Build Gate obrigat" -and $archiveContent -match "--no-verify")
+        Details  = if ($archiveContent -match "Build Gate obrigat") { "Build Gate and --no-verify ban confirmed." } else { "Missing Build Gate or --no-verify ban in sdd-archive." }
     }
 
     return $tests

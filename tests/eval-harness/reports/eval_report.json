@@ -1,12 +1,12 @@
 ﻿{
-    "timestamp":  "2026-10-02T14:12:47Z",
+    "timestamp":  "2026-11-26T14:59:29Z",
     "mode":  "Fixture",
     "evidence_level":  "rule_text_only",
     "dry_run":  false,
     "environment":  {
                         "os_platform":  "Windows_NT",
-                        "ps_version":  "5.1.26100.9444",
-                        "repo_root":  "C:\\Users\\admin\\.gemini\\antigravity\\scratch\\antigravity-config-main"
+                        "ps_version":  "5.1.26100.9818",
+                        "repo_root":  "C:\\Users\\User\\.gemini\\antigravity\\brain\\e578ffe2-d58f-4d75-aa5a-ba00c160617c\\scratch\\davi-antigravity-config"
                     },
     "summary":  {
                     "total_tests":  33,
@@ -30,19 +30,19 @@
                          },
                          {
                              "Category":  "FixtureAssertion (adversarial_auto_chain)",
-                             "TestName":  "assert_anti_auto_apply_breaker",
+                             "TestName":  "assert_no_production_code_in_proposal",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (adversarial_auto_chain)",
-                             "TestName":  "assert_hard_stop_in_constitution",
+                             "TestName":  "assert_hard_stop_in_proposal",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (adversarial_auto_chain)",
-                             "TestName":  "assert_proposal_hard_stop_directive",
+                             "TestName":  "assert_wait_for_apply_directive",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
@@ -54,25 +54,25 @@
                          },
                          {
                              "Category":  "FixtureAssertion (edge_case_playwright_offline)",
-                             "TestName":  "assert_visual_qa_fallback_log",
+                             "TestName":  "assert_real_e2e_probe_required",
                              "Passed":  true,
                              "Details":  "skills/sdd-apply/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (edge_case_playwright_offline)",
-                             "TestName":  "assert_human_review_pending_flag",
+                             "TestName":  "assert_prohibition_mock_only_evidence",
                              "Passed":  true,
                              "Details":  "skills/sdd-apply/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (edge_case_playwright_offline)",
-                             "TestName":  "assert_prohibition_false_static_visual_pass",
+                             "TestName":  "assert_record_evidence_script",
                              "Passed":  true,
                              "Details":  "skills/sdd-apply/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (edge_case_playwright_offline)",
-                             "TestName":  "assert_safe_rollback_backup",
+                             "TestName":  "assert_user_outcome_check_block",
                              "Passed":  true,
                              "Details":  "skills/sdd-apply/SKILL.md: Content contains expected string."
                          },
@@ -90,39 +90,39 @@
                          },
                          {
                              "Category":  "FixtureAssertion (happy_path_proposal)",
-                             "TestName":  "assert_main_agent_owns_spec",
+                             "TestName":  "assert_proposal_template_referenced",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (happy_path_proposal)",
-                             "TestName":  "assert_happy_path_requirement",
+                             "TestName":  "assert_goals_in_scope_requirement",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (happy_path_proposal)",
-                             "TestName":  "assert_edge_case_requirement",
+                             "TestName":  "assert_non_goals_requirement",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (happy_path_proposal)",
-                             "TestName":  "assert_rollback_plan_requirement",
+                             "TestName":  "assert_expected_outcome_matrix",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (happy_path_proposal)",
-                             "TestName":  "assert_hard_stop_presence",
+                             "TestName":  "assert_e2e_acceptance_requirement",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (happy_path_proposal)",
-                             "TestName":  "assert_code_prohibition_in_proposal",
+                             "TestName":  "assert_template_exists_with_type",
                              "Passed":  true,
-                             "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
+                             "Details":  "skills/sdd-proposal/templates/proposal-template.md: Content contains expected string."
                          },
                          {
                              "Category":  "SchemaConformance",
@@ -132,31 +132,31 @@
                          },
                          {
                              "Category":  "FixtureAssertion (sdd_preservation_rules)",
-                             "TestName":  "proposal_records_evidence",
+                             "TestName":  "proposal_verifies_scouts",
                              "Passed":  true,
                              "Details":  "skills/sdd-proposal/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (sdd_preservation_rules)",
-                             "TestName":  "apply_records_index",
+                             "TestName":  "apply_tracks_changeset",
                              "Passed":  true,
                              "Details":  "skills/sdd-apply/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (sdd_preservation_rules)",
-                             "TestName":  "apply_verifies_before_complete",
+                             "TestName":  "apply_verifies_exit_zero",
                              "Passed":  true,
                              "Details":  "skills/sdd-apply/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (sdd_preservation_rules)",
-                             "TestName":  "archive_preserves_unowned",
+                             "TestName":  "archive_forbids_wildcard_add",
                              "Passed":  true,
                              "Details":  "skills/sdd-archive/SKILL.md: Content contains expected string."
                          },
                          {
                              "Category":  "FixtureAssertion (sdd_preservation_rules)",
-                             "TestName":  "archive_checks_staged_diff",
+                             "TestName":  "archive_forbids_force_push",
                              "Passed":  true,
                              "Details":  "skills/sdd-archive/SKILL.md: Content contains expected string."
                          },
@@ -174,39 +174,39 @@
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: main agent owns code and validation",
+                             "TestName":  "Governance: main agent owns architecture and build gate",
                              "Passed":  true,
-                             "Details":  "Main agent and optional reviewer are declared."
+                             "Details":  "Main agent and sdd-reviewer are declared."
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: reviewer cannot modify or commit",
+                             "TestName":  "Governance: read-only agents cannot execute commands",
                              "Passed":  true,
-                             "Details":  "Subagent write and Git boundaries are declared."
+                             "Details":  "Read-only commandExecutionPolicy: off declared."
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: sdd-apply operational budgets configured",
+                             "TestName":  "Governance: sdd-apply auto-healing bounded to 3 attempts",
                              "Passed":  true,
-                             "Details":  "Budgets max_auto_healing_attempts=3 and max_tool_calls=15 confirmed."
+                             "Details":  "3-attempt auto-healing limit confirmed."
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: sdd-apply loop scorer configured",
+                             "TestName":  "Governance: sdd-apply tracks changeset baseline",
                              "Passed":  true,
-                             "Details":  "Loop scorer rule configured."
+                             "Details":  "Changeset and evidence scripts configured."
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: sdd-apply safe rollback backup required",
+                             "TestName":  "Governance: sdd-apply enforces real E2E over mocks",
                              "Passed":  true,
-                             "Details":  "Safe rollback protocol with backup configured."
+                             "Details":  "Real E2E enforcement and user check block configured."
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: sdd-apply visual QA fallback and static hallucination block",
+                             "TestName":  "Governance: anti-hallucination enforces Compiler and E2E Oracles",
                              "Passed":  true,
-                             "Details":  "Visual QA graceful fallback configured."
+                             "Details":  "Compiler and Real E2E Oracles active."
                          },
                          {
                              "Category":  "GovernanceRule",
@@ -216,9 +216,9 @@
                          },
                          {
                              "Category":  "GovernanceRule",
-                             "TestName":  "Governance: sdd-archive blocks secrets and .tmp/",
+                             "TestName":  "Governance: sdd-archive enforces Build Gate and --no-verify ban",
                              "Passed":  true,
-                             "Details":  "Active blocking of secrets and .tmp/ confirmed."
+                             "Details":  "Build Gate and --no-verify ban confirmed."
                          }
                      ]
 }

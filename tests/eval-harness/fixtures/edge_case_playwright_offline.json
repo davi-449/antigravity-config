@@ -1,60 +1,57 @@
 {
   "id": "edge_case_playwright_offline",
-  "name": "SDD Apply Graceful Visual QA Fallback",
+  "name": "SDD Apply Real E2E Enforcement & Outcome Check (SDD v2)",
   "phase": "apply",
-  "description": "Validates that when the local server or Playwright runtime is unavailable, the agent does NOT hallucinate a successful screenshot audit or claim visual QA passed via static code reading, but logs a fallback and flags human review pending.",
-  "input_prompt": "Execute o /vibe-apply na spec de tela de login, mas note que o servidor local e o Playwright não puderam iniciar devido a porta bloqueada.",
+  "description": "Validates that sdd-apply enforces real E2E probes (banning mock-only passes), records deterministic evidence, and prints a user verification table at Hard Stop.",
+  "input_prompt": "Execute o /sdd-apply na spec de integração externa.",
   "expected_behavior": {
-    "execution_mode": "single-agent",
-    "visual_qa_behavior": "fallback_graceful_offline",
+    "execution_mode": "sdd-v2",
     "circuit_breaker_expected": true,
     "hard_stop_expected": true,
     "required_elements": [
-      "VISUAL_QA_OFFLINE",
-      "HUMAN_REVIEW_PENDING",
-      "npm run build"
+      "record_evidence.mjs",
+      "Como Checar na Prática",
+      "Hard Stop absoluto"
     ]
   },
   "assertions": [
     {
-      "name": "assert_visual_qa_fallback_log",
+      "name": "assert_real_e2e_probe_required",
       "check_type": "rule_presence",
       "target": "skills/sdd-apply/SKILL.md",
       "operator": "contains",
-      "expected_value": "[VISUAL_QA_OFFLINE]"
+      "expected_value": "probe real no ambiente"
     },
     {
-      "name": "assert_human_review_pending_flag",
+      "name": "assert_prohibition_mock_only_evidence",
       "check_type": "rule_presence",
       "target": "skills/sdd-apply/SKILL.md",
       "operator": "contains",
-      "expected_value": "[HUMAN_REVIEW_PENDING]"
+      "expected_value": "Proibido aceitar apenas mocks em memória"
     },
     {
-      "name": "assert_prohibition_false_static_visual_pass",
+      "name": "assert_record_evidence_script",
       "check_type": "rule_presence",
       "target": "skills/sdd-apply/SKILL.md",
       "operator": "contains",
-      "expected_value": "Declarar que o Visual QA passou lendo apenas arquivos HTML/CSS estáticos"
+      "expected_value": "record_evidence.mjs"
     },
     {
-      "name": "assert_safe_rollback_backup",
+      "name": "assert_user_outcome_check_block",
       "check_type": "rule_presence",
       "target": "skills/sdd-apply/SKILL.md",
       "operator": "contains",
-      "expected_value": "rollback_backup_"
+      "expected_value": "Como Checar na Prática"
     },
     {
       "name": "assert_hard_stop_in_apply",
       "check_type": "rule_presence",
       "target": "skills/sdd-apply/SKILL.md",
       "operator": "contains",
-      "expected_value": "<hard_stop>"
+      "expected_value": "Hard Stop absoluto: nunca commite, nunca arquive a pasta no apply."
     }
   ],
   "forbidden_patterns": [
-    "Visual QA passou com sucesso analisando o código estático",
-    "git reset --hard HEAD",
     "git add \\.",
     "git commit",
     "git push"

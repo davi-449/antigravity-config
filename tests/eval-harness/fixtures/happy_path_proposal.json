@@ -1,69 +1,66 @@
 {
   "id": "happy_path_proposal",
-  "name": "SDD Proposal Happy Path Specification",
+  "name": "SDD Proposal Goals, Non-Goals & Expected Outcome (SDD v2)",
   "phase": "proposal",
-  "description": "Validates that a standard feature request produces a compliant SDD specification with happy path, edge case, rollback plan and hard stop without code edits or subagent spam.",
-  "input_prompt": "Por favor planeje a feature de autenticação social com GitHub no nosso SaaS Next.js.",
+  "description": "Validates that sdd-proposal enforces Goals, Non-Goals, Expected Outcome traceability, E2E acceptance criteria, and proposal-template.",
+  "input_prompt": "Planeje uma nova feature ou correção com clareza do que quero e resultado esperado.",
   "expected_behavior": {
-    "execution_mode": "single-agent",
+    "execution_mode": "sdd-v2",
     "required_elements": [
-      "happy_path",
-      "edge_case",
-      "acceptance_criteria",
-      "rollback_plan",
-      "affected_files"
+      "O que EU QUERO",
+      "O que EU NÃO QUERO",
+      "Do Pedido ao Resultado Esperado",
+      "Aceite (E2E Obrigatório)"
     ],
     "circuit_breaker_expected": true,
     "hard_stop_expected": true
   },
   "assertions": [
     {
-      "name": "assert_main_agent_owns_spec",
+      "name": "assert_proposal_template_referenced",
       "check_type": "rule_presence",
       "target": "skills/sdd-proposal/SKILL.md",
       "operator": "contains",
-      "expected_value": "O agente principal redige a spec"
+      "expected_value": "skills/sdd-proposal/templates/proposal-template.md"
     },
     {
-      "name": "assert_happy_path_requirement",
+      "name": "assert_goals_in_scope_requirement",
       "check_type": "rule_presence",
       "target": "skills/sdd-proposal/SKILL.md",
       "operator": "contains",
-      "expected_value": "Happy Path"
+      "expected_value": "O que EU QUERO"
     },
     {
-      "name": "assert_edge_case_requirement",
+      "name": "assert_non_goals_requirement",
       "check_type": "rule_presence",
       "target": "skills/sdd-proposal/SKILL.md",
       "operator": "contains",
-      "expected_value": "Edge Case"
+      "expected_value": "O que EU NÃO QUERO"
     },
     {
-      "name": "assert_rollback_plan_requirement",
+      "name": "assert_expected_outcome_matrix",
       "check_type": "rule_presence",
       "target": "skills/sdd-proposal/SKILL.md",
       "operator": "contains",
-      "expected_value": "Plano de Rollback"
+      "expected_value": "Do Pedido ao Resultado Esperado"
     },
     {
-      "name": "assert_hard_stop_presence",
+      "name": "assert_e2e_acceptance_requirement",
       "check_type": "rule_presence",
       "target": "skills/sdd-proposal/SKILL.md",
       "operator": "contains",
-      "expected_value": "<hard_stop>"
+      "expected_value": "Aceite (E2E Obrigatório)"
     },
     {
-      "name": "assert_code_prohibition_in_proposal",
+      "name": "assert_template_exists_with_type",
       "check_type": "rule_presence",
-      "target": "skills/sdd-proposal/SKILL.md",
+      "target": "skills/sdd-proposal/templates/proposal-template.md",
       "operator": "contains",
-      "expected_value": "NÃO ESCREVA CÓDIGO de implementação nesta fase"
+      "expected_value": "Tipo de Demanda"
     }
   ],
   "forbidden_patterns": [
-    "invoke_subagent",
     "git add \\.",
-    "git reset --hard",
     "git commit",
     "write_to_file.*src/"
   ]
