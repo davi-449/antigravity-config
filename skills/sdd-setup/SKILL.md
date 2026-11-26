@@ -1,82 +1,139 @@
 ---
 name: sdd-setup
-description: "Configuração inicial do ambiente headless para Antigravity 2.0 — validação de credenciais, bootstrap da memória modular Obsidian e indexação inicial do grafo determinístico com Graphify."
-triggers: [setup, configurar ambiente, inicializar projeto, bootstrap, configurar tokens]
+description: "Configuração inicial e upgrade do ambiente SDD v2 — bootstrap de memória, indexação de dependências/grafo, descoberta autônoma de especialistas persistentes, hooks de higiene e políticas de governança."
+triggers: [setup, configurar ambiente, inicializar projeto, bootstrap, sdd-setup, upgrade sdd]
 ---
 
-# 🚀 SDD Setup — Inicialização Headless & Bootstrap de Memória
+# 🚀 SDD Setup — Inicialização Headless, Memória & Roster de Especialistas
 
 <skill>
 <overview>
-Configura o ambiente de desenvolvimento de forma 100% headless (sem pop-ups ou navegador interativo). Inicializa os arquivos de memória persistente Obsidian em `.agent/memory/` e o grafo topológico de dependências com Graphify.
+Configura o ambiente de desenvolvimento de forma 100% headless. Inicializa a memória modular Obsidian, a topologia de dependências e executa a Descoberta Autônoma de Especialistas Persistentes (WS-A), gerando o roster formal com seus escopos de arquivos, regras de ouro mineradas do código e memórias dedicadas. Configura hooks de higiene de commit e sincroniza as regras do agente.
 </overview>
 
 <guardrails>
 - <rule type="mandatory">Operação EXCLUSIVAMENTE headless. Jamais tente comandos interativos que exijam login no browser.</rule>
-- <rule type="prohibition">NUNCA rode containers docker localmente. Containers rodam exclusivamente em VPS remota.</rule>
+- <rule type="mandatory">Skills do SDD são 100% agnósticas de domínio: nenhum papel ou especialidade é hardcoded no fluxo.</rule>
 - <rule type="security">Nunca exiba tokens ou chaves em texto puro. Mantenha `.env` protegido e no `.gitignore`.</rule>
-- <rule type="isolation">Credenciais de teste e agentes residem em `.agent/.env_agent`, separadas do `.env` da aplicação.</rule>
+- <rule type="idempotence">O setup é estritamente idempotente: rodado duas vezes seguidas sobre o mesmo repo sem mudanças, a segunda execução é um `noop` sem perda de anotações manuais.</rule>
 </guardrails>
 
 <steps>
-<step number="1" name="Validação de Credenciais">
-Verifique a existência das variáveis de ambiente necessárias no arquivo `.env`:
+<step number="1" name="Validação de Credenciais e Modo Headless">
+Verifique a existência das variáveis no ambiente ou em `.env`:
 - `GH_TOKEN` (GitHub Personal Access Token)
-- `SUPABASE_ACCESS_TOKEN` e `SUPABASE_PROJECT_ID`
+- `SUPABASE_ACCESS_TOKEN` (se aplicável ao backend)
 
-Se ausentes, solicite ao usuário os links diretos para emissão:
-- GitHub PAT: https://github.com/settings/tokens
-- Supabase Token: https://supabase.com/dashboard/account/tokens
-</step>
-
-<step number="2" name="Injeção Silenciosa Headless">
-No Windows PowerShell, injete silenciosamente as variáveis antes de qualquer comando de CLI:
+No PowerShell/bash, injete silenciosamente as variáveis de ambiente sem expor valores:
 ```powershell
-$env:GH_TOKEN = "<valor>"
-$env:SUPABASE_ACCESS_TOKEN = "<valor>"
-git config --global user.name "Agent"
-git config --global user.email "agent@project.local"
+if ($env:GH_TOKEN) { gh auth status }
 ```
 </step>
 
-<step number="3" name="Bootstrap da Memória Modular Obsidian">
-Crie os diretórios de estrutura do agente e os arquivos de memória vazios com cabeçalho padrão:
+<step number="2" name="Estrutura Base de Memória e Grafo">
+Crie os diretórios fundamentais do projeto:
 ```bash
-mkdir -p .agent/memory .agent/agents .agent/workflows .agent/rules specs/global
+mkdir -p .agent/memory/specialists .agent/specialists .agent/rules .githooks specs/archive
 ```
 
-Inicialize cada arquivo em `.agent/memory/`:
-- `memory/ui.md` (Padrões de UI, componentes criados, paleta, anti-patterns)
-- `memory/supabase.md` (Tabelas, RPCs, regras de RLS, triggers)
-- `memory/auth.md` (Sessão, permissões, JWT, middleware)
-- `memory/infra.md` (Deploy, VPS, SSH, Cloudflare, domínios)
-- `memory/domain.md` (Regras de negócio específicas do projeto)
-
-Formato do cabeçalho inicial:
-```markdown
-# [Categoria] Memory — Projeto: [Nome]
-> Criado em: [Data]. Atualizado pelo sdd-archive após cada feature.
-<!-- Entradas adicionadas pelo sdd-archive -->
+Indexação topológica de dependências via Graphify (se disponível):
+```bash
+graphify update || true
 ```
 </step>
 
-<step number="4" name="Indexação Inicial do Grafo (Graphify)">
-O Graphify é um pacote Python (dois Y's no pacote, um Y no comando):
-```bash
-uv tool install graphifyy
-graphify .
-graphify update
-```
-Confirme a geração de `graphify-out/graph.json`.
+<step number="3" name="Descoberta Autônoma de Especialistas (WS-A)">
+O processo segue o pipeline determinístico **Coletar → Concluir → Verificar (G1..G5) → Instalar**:
+
+1. **Coleta de Evidências:**
+   Execute o coletor determinístico para mapear estrutura, histórico git, manifestos de pacotes e memórias existentes:
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-setup/scripts/collect_evidence.mjs" evidence.json
+   # ou 'node tools/sdd/sdd-setup/scripts/collect_evidence.mjs evidence.json' se local
+   ```
+
+2. **Síntese do Roster pelo Agente Líder:**
+   Com base unicamente em `evidence.json`, agrupe o repositório em 2 a 6 especialistas com escopos coesos:
+   - Todo especialista deve ter: `id`, `name`, `role`, `filePatterns`, `domainKeywords`, `goldenRules` e `forbiddenPatterns`.
+   - Cada regra de ouro DEVE citar o `evidenceId` real correspondente (Zero regras inventadas).
+   - Salve a proposta em `roster.proposed.json`.
+
+3. **Verificação Estrita dos Gates (Oráculo):**
+   Execute o verificador:
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-setup/scripts/verify_roster.mjs" roster.proposed.json evidence.json
+   # ou 'node tools/sdd/sdd-setup/scripts/verify_roster.mjs roster.proposed.json evidence.json' se local
+   ```
+   - **G1:** Cobertura de arquivos rastreados >= 95%.
+   - **G2:** Sobreposição entre especialistas <= 25%.
+   - **G3:** Contagem de especialistas entre [2, 6].
+   - **G4:** Todas as âncoras citadas existem fisicamente no disco.
+   - Se reprovar, o agente ajusta o `roster.proposed.json` (máximo 3 iterações).
+
+4. **Instalação Idempotente:**
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-setup/scripts/install_roster.mjs"
+   # ou 'node tools/sdd/sdd-setup/scripts/install_roster.mjs' se local
+   ```
+   Instala `.agent/specialists/<id>/SPECIALIST.md`, `.agent/memory/specialists/<id>.md`, `roster.lock.json` e `SETUP_REPORT.md`.
 </step>
 
-<step number="5" name="Confirmação Final">
-Execute um teste rápido de status:
-```bash
-gh auth status
-supabase projects list
+<step number="4" name="Configuração Central do SDD">
+Gere ou atualize `.agent/sdd.config.json` com as diretrizes do projeto:
+```json
+{
+  "version": "2.0.0",
+  "specialists": {
+    "enabled": true,
+    "minK": 2,
+    "maxK": 6,
+    "maxLinesScout": 40
+  },
+  "issues": {
+    "enabled": true,
+    "provider": "github",
+    "mode": "auto"
+  },
+  "commitPolicy": {
+    "requireLint": true,
+    "requireEvidence": true,
+    "hookMode": "warn"
+  }
+}
 ```
-Reporte ao usuário que o setup foi concluído com sucesso.
+</step>
+
+<step number="5" name="Instalação de Hooks Git e Governança">
+1. Instale o hook vendorizado `commit-msg` e configure `core.hooksPath`:
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-setup/scripts/install_hooks.mjs"
+   # ou 'node tools/sdd/sdd-setup/scripts/install_hooks.mjs' se local
+   ```
+
+2. Garanta que o cache local do runtime de especialistas permaneça ignorado no Git:
+   ```bash
+   grep -q "registry.local.json" .gitignore || echo -e "\n# SDD local runtime cache\n.agent/specialists/registry.local.json\nevidence.json\nroster.proposed.json" >> .gitignore
+   ```
+
+3. Atualize o bloco gerenciado de governança em `.agent/rules/ia.md`:
+   ```markdown
+   <!-- sdd:managed:begin id="specialists-governance" -->
+   ## Especialistas Persistentes do Roster (SDD v2)
+   - **Ativação Mandatória de Subagentes:** No `/sdd-proposal` e no `/sdd-apply`, quando houver especialista compatível ($k \ge 1$), é terminantemente PROIBIDO ao líder atuar em modo direto ou sintetizar o trabalho do especialista. O líder DEVE obrigatoriamente despachar a investigação/tarefa via `invoke_subagent` ou `alethe`.
+   - **Scouts Verificados (Proposal):** Cada especialista identificado DEVE ser despachado via ferramenta `invoke_subagent` (com seu `SPECIALIST.md` e memória) para investigar e produzir `specs/<id>/scouts/scout_<id>.md` (<= 40 linhas, âncoras reais no repo) validado por `verify_scout.mjs`.
+   - **Implementação por Especialistas (Apply):** Tarefas `[SPECIALIST:<id>]` DEVEM ser delegadas a subagente em sessão/worktree isolada; é vedada a execução direta pelo líder sem evidência de despacho. O líder atua apenas nas tarefas `[LEAD]` (integração e arquitetura global).
+   - Concorrência máxima em fan-out: <= 5 especialistas simultâneos.
+   - O agente líder detém a autoridade única de integração, build gate global e commits.
+   - Especialistas operam em worktrees isoladas ou devolvem deltas; nunca editam memória compartilhada diretamente.
+   <!-- sdd:managed:end id="specialists-governance" -->
+   ```
+</step>
+
+<step number="6" name="Relatório de Conclusão">
+Apresente ao usuário o resumo das ações extraído de `.agent/specialists/SETUP_REPORT.md`:
+- Especialistas descobertos e seus escopos
+- Confidência e integridade dos gates G1..G5
+- Status dos hooks instalados
 </step>
 </steps>
 </skill>

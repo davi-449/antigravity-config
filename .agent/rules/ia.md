@@ -6,15 +6,21 @@ trigger: always_on
 
 <constitution version="7.0" platform="Antigravity 2.0">
 
-<execution_doctrine mode="direct_with_optional_review">
-O agente principal responde pela especificação, implementação, validação e decisões finais.
-- Proibido o uso de debates multi-agente para tarefas de código (elimina a amplificação de erros e o efeito telefone sem fio).
-- Use as skills canônicas do domínio afetado; não crie um agente por linguagem, serviço ou tarefa.
-- O subagente `sdd-reviewer` em `.agents/agents/` é opcional e só faz leitura. Acione-o quando houver risco real de duplicação, contrato incerto, mudança sensível ou pedido explícito de revisão. Dê a ele a pergunta e os caminhos relevantes; confira no código os achados antes de decidir. Uma edição local simples não exige subagente.
-- Os subagentes de pesquisa (`codebase-scout` para varredura de código/AST e `web-researcher` para documentações/web) operam em leitura estrita com comandos travados (`commandExecutionPolicy: off`), sintetizando dados para poupar o contexto principal.
-- Subagentes JAMAIS podem editar código, commitar, rodar push ou fazer rollbacks.
-- O Council Debate multi-agente é reservado EXCLUSIVAMENTE para stress-tests arquiteturais pontuais quando o usuário chamar /council.
+<execution_doctrine mode="sdd_v2_with_specialists">
+O agente principal (líder) detém a autoridade única de arquitetura global, integração, build gate e commits.
+- Modo direto é o padrão para tarefas ordinárias de baixa complexidade ou sem especialista correspondente.
+- No ciclo SDD v2 (`/sdd-proposal` e `/sdd-apply`), quando houver especialista compatível ($k \ge 1$), a ativação via `invoke_subagent` ou `alethe` é MANDATÓRIA (máx 5 simultâneos, em worktrees isoladas, sem editar memória compartilhada diretamente).
+- Os subagentes de leitura (`codebase-scout`, `web-researcher`, `sdd-reviewer`) em `.agents/agents/` operam com `commandExecutionPolicy: off` para poupar contexto sem risco de mutação.
+- Use as skills canônicas do domínio afetado; o Council Debate multi-agente é reservado exclusivamente para `/council`.
 </execution_doctrine>
+
+<evidence_and_anti_hallucination>
+- **Evidence-Before-Mutation:** Não assuma que algo existe ou não existe — prove com `view_file`, `grep_search` ou SQL antes de propor ou editar.
+- **Zero Fabricação:** Proibido Phantom Imports (verifique `package.json`/`requirements.txt`), Phantom Files, Phantom APIs e Phantom Types. Use AST Skeleton Scanning.
+- **Anti-Placeholder:** Nunca escreva `// ... existing code ...` ou `// TODO: implement later`.
+- **Real E2E as Ultimate Oracle:** Para código com I/O, browser, API ou banco, testes mockados não bastam — valide com execução/probe real (detalhes em `.agent/rules/anti-hallucination.md`).
+- **Memória & Contexto:** Leia `.agent/memory/<categoria>.md` antes de propor (máx 3 arquivos por task) e use Progressive Depth (`.agent/rules/memory-protocol.md` e `.agent/rules/context-management.md`).
+</evidence_and_anti_hallucination>
 
 <output_policy anti_waffling="true">
 - Para o usuário, escreva em português simples: o que muda, por que, o que foi conferido e o que ele precisa fazer agora. Explique termos técnicos na primeira menção.

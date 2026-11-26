@@ -1,98 +1,45 @@
 ---
 name: sdd-debug
-description: "Diagnóstico profundo e correção cirúrgica de bugs para Antigravity 2.0. Inspeciona logs reais (Next.js, Supabase, Edge), consulta o banco via SQL, formula hipóteses bayesianas e executa repair em até 3 tentativas."
-triggers: [debug, corrigir bug, analisar erro, investigar erro, sdd-debug, vibe-debug]
+description: "Diagnóstico e correção de bugs. Inspeciona logs reais, consulta banco via SQL, formula hipóteses e executa repair em até 3 tentativas."
+triggers: [debug, corrigir, erro, bug, sdd-debug, vibe-debug]
 ---
 
-# 🐛 SDD Debug — Investigação Forense & Auto-Healing
+# SDD Debug — Diagnóstico & Correção
 
-<skill>
-<overview>
-Diagnostica e corrige falhas em tempo de execução ou compilação através de evidências reais coletadas de logs, inspeção direta do PostgreSQL e memória histórica. Erradica tentativas cegas ou aleatórias de correção.
-</overview>
+## Regras
+- **Evidência primeiro.** Pesquise logs e banco antes de tentar corrigir.
+- **Máximo 3 tentativas.** Na 4ª → `git reset --hard HEAD` + notificar o usuário.
+- **Registre na memória.** Após solucionar, escreva a lição em `.agent/memory/<modulo>.md`.
 
-<guardrails>
-- <rule type="mandatory">Pesquisa real antes de tentar corrigir. Inspecione logs e banco de dados.</rule>
-- <rule type="limit">Máximo de 3 tentativas de correção. Se nenhuma passar, pare e apresente as evidências; nunca execute `git reset --hard` automaticamente.</rule>
-- <rule type="preservation">Antes de editar, registre HEAD, status, diff staged e unstaged e caminhos untracked. Preserve mudanças preexistentes. Reverta somente trechos comprovadamente produzidos por esta tentativa; se a autoria for ambígua, pare sem sobrescrever.</rule>
-- <rule type="memory">Ao solucionar um bug novo, registre a lição aprendida em .agent/memory/<modulo>.md.</rule>
-</guardrails>
+## Passos
 
-<protocol>
-<step number="1" name="Captura e Localização de Falhas">
-Capture a mensagem de erro exata e localize o arquivo afetado:
-```bash
-grep_search "<função ou termo citado no erro>" src/
-grep_search "<mensagem de erro exata>" .
+### 1. Localizar Falha
 ```
-Consulte o grafo para entender quais componentes dependem desse módulo:
-```bash
+grep_search "<termo do erro>" src/
 graphify explain "<modulo-com-bug>"
 ```
 
-Consulte a referência especializada conforme o domínio do bug:
-- **UI / Frontend:** `skills/frontend-design-pro/references/ai-slop-catalog.md` e `interface-guidelines.md` (Rauno).
-- **Backend / Server Actions:** `skills/backend-patterns/references/server-action-templates.md` e `skills/auth/references/auth-patterns.md`.
-- **Banco / Supabase / RLS:** `skills/database/references/rls-patterns.md` e `schema-patterns.md`.
-- **Segurança / Injeção / IDOR:** `skills/security/references/sentry-taint-analysis.md` e `owasp-top-10.md`.
-</step>
+### 2. Coletar Evidências
+- **Next.js:** stderr do build/dev, `.next/server/`
+- **Supabase:** `supabase logs --service api/auth`, `supabase functions logs <fn>`
+- **SQL direto:** Inspecione colunas, tipos, RLS policies
 
-<step number="2" name="Pesquisa de Logs em Ordem de Prioridade">
-<logs_provider type="Next.js">
-Inspecione stderrs do build ou dev server e arquivos em `.next/server/`.
-</logs_provider>
+### 3. Formular Hipóteses
+Ordene as 3 causas mais prováveis com base nas evidências:
+1. **Alta probabilidade:** Causa raiz sustentada pelos logs
+2. **Média:** Causa secundária
+3. **Baixa:** Edge case
 
-<logs_provider type="Supabase">
-```bash
-# Logs de API (erros de query, RLS, permissões)
-supabase logs --project-ref $env:SUPABASE_PROJECT_ID --service api
+### 4. Repair (máx 3 tentativas)
+- Tentativa 1 → Hipótese 1. Se resolveu → [RESOLVED]
+- Tentativa 2 → Reverta e aplique Hipótese 2
+- Tentativa 3 → Abordagem alternativa
+- Tentativa 4 → `git reset --hard HEAD` + pare + apresente diagnóstico ao usuário
 
-# Logs de Autenticação (falha de login, tokens inválidos)
-supabase logs --project-ref $env:SUPABASE_PROJECT_ID --service auth
-
-# Logs de Edge Functions
-supabase functions logs <nome-da-function> --project-ref $env:SUPABASE_PROJECT_ID
-```
-</logs_provider>
-</step>
-
-<step number="3" name="Inspeção Direta do Banco via SQL">
-Se a falha envolver persistência, banco ou permissões:
-```sql
--- Verificar colunas reais e tipos
-SELECT column_name, data_type, is_nullable FROM information_schema.columns 
-WHERE table_name = '<tabela>' AND table_schema = 'public';
-
--- Verificar políticas de segurança ativas (RLS)
-SELECT policyname, cmd, qual FROM pg_policies WHERE tablename = '<tabela>';
-
--- Verificar se a tabela tem RLS ativado
-SELECT relname, relrowsecurity FROM pg_class WHERE relname = '<tabela>';
-```
-</step>
-
-<step number="4" name="Formulação de Hipóteses Bayesianas">
-Formule as 3 causas mais prováveis baseadas nas evidências colhidas:
-- **Hipótese 1 (Alta P):** Causa raiz sustentada pelos logs -> Correção planejada.
-- **Hipótese 2 (Média P):** Causa secundária caso a primeira falhe.
-- **Hipótese 3 (Baixa P):** Edge case improvável.
-</step>
-
-<step number="5" name="Execução do Repair (Máximo 3 Tentativas)">
-- **Tentativa 1:** Aplique a correção da Hipótese 1. Teste a compilação/teste. Se passou -> `[RESOLVED]`.
-- **Tentativa 2:** Se falhou, reverta a tentativa 1 e aplique a Hipótese 2. Se passou -> `[RESOLVED]`.
-- **Tentativa 3:** Abordagem alternativa documentada. Se passou -> `[RESOLVED]`.
-- **Após a terceira falha:** Pare. Compare cada tentativa com o estado inicial, preserve backups e alterações anteriores, e explique ao usuário a causa provável, o que foi verificado e o que continua pendente. Não faça uma quarta tentativa nem descarte modificações automaticamente.
-</step>
-
-<step number="6" name="Auto-Annealing (Registro na Memória Obsidian)">
-Após solucionar o bug com sucesso, adicione a lição aprendida em `.agent/memory/<modulo>.md`:
+### 5. Registrar na Memória
 ```markdown
-## [YYYY-MM-DD] — Bug: [Nome do Bug]
-**Contexto:** O que causou a falha em runtime.
-**Regra aprendida:** O que nunca deve ser feito ou esquecido neste módulo.
+## [YYYY-MM-DD] — Bug: [Nome]
+**Contexto:** O que causou a falha.
+**Regra aprendida:** O que nunca deve ser feito/esquecido.
 **Não fazer:** Anti-pattern identificado.
 ```
-</step>
-</protocol>
-</skill>

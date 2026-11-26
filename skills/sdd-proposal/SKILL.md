@@ -1,86 +1,98 @@
 ---
 name: sdd-proposal
-description: "Planejamento SDD para Antigravity 2.0. O agente principal inspeciona o código, consulta memória e grafo, gera proposal.md, design.md e spec-plan.md e para antes do apply."
-triggers: [proposal, planejar feature, criar spec, planejar, sdd-proposal, especificação, vibe-proposal]
+description: "Planejamento estruturado SDD v2. Consulta especialistas persistentes, gera scouts verificados, aloca ID seguro multi-worktree, cria spec formal, sincroniza issues e aplica Hard Stop."
+triggers: [proposal, planejar, criar spec, sdd-proposal, vibe-proposal]
 ---
 
-# 📋 SDD Proposal — Planejamento Rápido, Direto & Anti-Alucinação
+# SDD Proposal — Planejamento com Especialistas Persistentes & Issues
 
 <skill>
 <overview>
-Transforma requisitos em uma especificação em `specs/<id>/`. O agente principal inspeciona código existente e dependências reais, registra o que verificou e finaliza com Hard Stop obrigatório.
+Planejamento formal do ciclo SDD v2. Aloca IDs livres sem colisão em worktrees, consulta o roster de especialistas persistentes via score contextual, valida relatórios de scout contra alucinações, gera os documentos de especificação, registra o ciclo de issues (GitHub ou Markdown) e aciona o Hard Stop.
 </overview>
 
 <guardrails>
-- <rule type="prohibition">NÃO ESCREVA CÓDIGO de implementação nesta fase (src/, lib/, supabase/). Seu único output são arquivos .md em specs/<id>/.</rule>
-- <rule type="execution">O agente principal redige a spec. Pode pedir uma revisão em leitura ao `sdd-reviewer` quando houver risco concreto de duplicação, contrato incerto ou mudança sensível. Confira os achados antes de incorporá-los; não delegue a spec nem abra revisão para edição simples.</rule>
-- <rule type="mandatory">Inspecione o código legado e a memória Obsidian ANTES de propor. Zero suposições de tipos.</rule>
-- <rule type="requirements">Toda spec exige obrigatoriamente: 1 Happy Path, 1 Edge Case, Critérios de Aceitação Verificáveis, Lista de Arquivos Afetados e Plano de Rollback.</rule>
-- <rule type="circuit_breaker">PARADA OBRIGATÓRIA (HARD STOP) no final. Proibido auto-engatar o apply ou marcar tasks no spec-plan.</rule>
+- <rule type="mandatory">Só especificação e issues. Não escreva código de produção no proposal.</rule>
+- <rule type="mandatory">O texto da skill é 100% agnóstico de domínio — sem papéis hardcoded.</rule>
+- <rule type="mandatory">Governança mandatória de subagentes: se k >= 1 no match_roster, o líder é expressamente proibido de planejar em modo direto ou gerar scouts sintéticos; DEVE disparar subagentes via invoke_subagent.</rule>
+- <rule type="mandatory">Validação estrita de scouts: todo scout deve ter front-matter válido, <= 40 linhas e âncoras físicas reais.</rule>
+- <rule type="mandatory">Critérios de aceite E2E obrigatórios: tarefas que tocam infraestrutura, navegadores, banco de dados ou APIs externas DEVEM conter comandos de validação real no ambiente vivo (E2E / Probe Real). Proibido critérios baseados apenas em mocks simulados.</rule>
+- <rule type="mandatory">Hard Stop absoluto ao final do proposal. Aguarde a invocação do apply pelo usuário.</rule>
 </guardrails>
 
-<workflow_steps>
-<step number="1" name="Scan Rápido de Contexto (Legado + Grafo + Memória)">
-Faça uma inspeção proporcional ao risco e ao tamanho da mudança; uma edição local simples exige apenas as evidências relevantes:
-1. **Memória Obsidian:** Leia a memória relevante em `.agent/memory/` (`ui.md`, `supabase.md`, `auth.md` ou `domain.md`).
-2. **Grafo / Dependências:** Execute `graphify explain "<modulo-central>"` para saber quem depende do arquivo que você vai mexer (ou use `grep_search` para rastrear imports).
-3. **Código Legado (AST Skeleton):** Abra os arquivos legados existentes com `view_file` e copie as interfaces TypeScript reais e tipos de retorno. **Proibido inventar tipos de cabeça.**
-4. **Anti-Duplicação:** Consulte `specs/global/features.md` e busque no código real pelos símbolos e contratos afetados. Para cada artefato relevante, registre caminho e símbolo/trecho encontrado, escolha **reutilizar, editar ou criar** e justifique por que a opção atende ao requisito. O catálogo e o grafo orientam a busca; o código encontrado sustenta a decisão. Se a existência ou a fonte de verdade continuar incerta, marque como questão aberta em vez de recomendar criação por suposição. Para uma edição pequena, uma linha de evidência basta.
-5. **Roteamento de Skills Especializadas (Carregamento Sob Demanda):**
-   Consulte as skills canônicas do domínio afetado ANTES de redigir a especificação:
-   - **Se envolver UI / Telas / Componentes:** Consulte `DESIGN.md` e `skills/frontend-design-pro/SKILL.md`. A spec DEVE exigir tokens do design system (Zinc-950), superfícies por luminância (dark.design), conformidade com os 48 princípios de Rauno Freiberg e bloqueio de anti-patterns do catálogo de AI Slop.
-   - **[MCP LAZYWEB — OBRIGATÓRIO para UI Nova]:** Se a task envolver nova tela, componente, dashboard, paywall ou pricing, execute `lazyweb_search_screens` com a query da categoria antes de redigir o `design.md`. Incorpore as referências encontradas como "Referências de Mercado Validadas" no design.md. **Lembre ao usuário que essa pesquisa foi feita (ou ofereça fazê-la se não foi).**
-   - **Se envolver Backend / Server Actions / APIs:** Consulte `skills/backend-patterns/SKILL.md`. A spec DEVE exigir Server Actions tipadas com `ActionResult<T>`, validação com Zod e mutações CRUD com revalidação de cache.
-   - **Se envolver Banco de Dados / Migrations:** Consulte `skills/database/SKILL.md`. Se houver `project_id` configurado, inspecione com `list_tables` via MCP Supabase antes de propor DDL. A spec DEVE exigir migrations idempotentes (`IF NOT EXISTS`), políticas de RLS multi-tenant (`tenant_id`) e índices de query.
-   - **Se envolver Autenticação / Sessão / Permissões:** Consulte `skills/auth/SKILL.md` e `skills/security/SKILL.md`. A spec DEVE exigir `getUser()` no servidor (zero `getSession()`), Taint Analysis de entradas e salvaguardas OWASP Top 10.
+<steps>
+<step number="0" name="Alocação de ID Seguro">
+Determine o próximo ID livre varrendo o workspace atual e todas as worktrees ativas:
+```bash
+node "$HOME/.gemini/config/skills/sdd-proposal/scripts/next_spec_id.mjs"
+# ou 'node tools/sdd/sdd-proposal/scripts/next_spec_id.mjs' se vendorizado localmente
+```
+Crie a pasta da spec: `specs/<id>-<slug>/`.
 </step>
 
-<step number="2" name="Geração Rápida da Tríade SDD">
-Crie os 3 arquivos essenciais em `specs/<id>/`:
+<step number="1" name="Match do Roster & Scouts de Especialistas (WS-A)">
+1. **Roteamento Contextual:**
+   Avalie a demanda contra o roster ativo:
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-proposal/scripts/match_roster.mjs" "<demanda do usuário>"
+   ```
+   - `k = 0`: Líder planeja solo (registra aviso explícito de roster-gap no proposal).
+   - `k >= 1`: **MANDATÓRIO — DISPARO DE SUBAGENTES:** Para cada especialista com score compatível ($k \ge 1$, máximo 5), o líder é PROIBIDO de atuar em modo direto e DEVE obrigatoriamente despachar a investigação via ferramenta `invoke_subagent`.
 
-1. `specs/<id>/proposal.md`:
-   - **Problema:** O que está quebrando ou faltando.
-   - **Solução Proposta:** O que será feito e escopo técnico.
-   - **Skills Especializadas Aplicadas:** Liste quais skills de domínio foram consultadas (`frontend-design-pro`, `backend-patterns`, `database`, `security`, `auth`).
-   - **Contratos de Dados:** Tabelas, colunas, RPCs ou tipos de API.
-   - **Arquivos Afetados:** Lista explícita separando [Arquivos Existentes Reutilizados/Modificados] de [Arquivos Novos].
-   - **Evidência e Decisão:** Para cada artefato afetado, `caminho:símbolo/trecho → reutilizar | editar | criar → motivo → verificação`. Cite também a alternativa descartada quando houver risco real de duplicação ou de alterar a fonte de verdade errada.
-   - **Plano de Rollback:** Estratégia clara para reverter as alterações sem perda de dados caso a implementação falhe ou seja cancelada.
-   - **Risco Principal:** O que pode quebrar e estratégia de mitigação.
+2. **Invocação dos Especialistas via `invoke_subagent`:**
+   Para cada `<id>` selecionado, execute a tool call:
+   ```json
+   invoke_subagent({
+     "TypeName": "self",
+     "Role": "Especialista <id>",
+     "Prompt": "Você é o especialista <id>. Leia suas diretrizes em .agent/specialists/<id>/SPECIALIST.md e sua memória em .agent/memory/specialists/<id>.md. Investigue a demanda: '<demanda>' dentro do seu escopo de arquivos. Escreva seu relatório de scout em specs/<id>/scouts/scout_<id>.md (estritamente <= 40 linhas, com diagnóstico, recomendação e âncoras reais arquivo:linha).",
+     "Workspace": "inherit"
+   })
+   ```
+   Reuso de sessão: A ativação consulta `.agent/specialists/registry.local.json` para preservar sessões vivas.
 
-2. `specs/<id>/design.md`:
-   - **Arquitetura de Fluxo:** Caminho ponta a ponta dos dados (Source -> Sanitizer/Zod -> Server Action -> Database/RLS -> UI).
-   - **Design System & UI Standards (se houver frontend):** Tokens exatos de `DESIGN.md`, componentes base do `skills/ui-components/SKILL.md`, micro-interações ≤200ms de `skills/ui-motion/SKILL.md` e zero AI Slop.
-   - **Interfaces TypeScript Reais:** Interfaces exatas sem `any`, tipos de Server Action `ActionResult<T>` e schemas Zod.
-   - **Cenários Obrigatórios:**
-     - **Happy Path:** Fluxo nominal completo esperado com sucesso.
-     - **Edge Case:** Pelo menos 1 cenário de falha, dados ausentes (Empty States), timeout ou concorrência.
-   - **Critérios de Aceitação Verificáveis:** Condições claras e testáveis (ex: "Build passa sem erros de TS", "Query retorna 200 com payload X", "Botão desabilita durante loading", "Zero segredos no código").
-   - **2 Cenários de Teste:** [SCAN -> INFER -> VERIFY -> FIX] aplicando as regras de bom senso de `references/inference-rules.md` (Empty States, feedback visual, skeletons de loading e confirmação de exclusão).
-
-3. `specs/<id>/spec-plan.md`:
-   - Lista enxuta de tasks atômicas marcadas estritamente como `- [ ] Pending` agrupadas por domínio (ex: `[DB]`, `[BACKEND]`, `[FRONTEND]`, `[SECURITY/TEST]`).
-   - Cada task deve ter a skill canônica de referência e o critério de verificação via terminal atrelado.
+3. **Entrega e Verificação do Scout:**
+   Cada especialista consultado entrega seu relatório em `specs/<id>/scouts/scout_<id>.md`.
+   O líder valida com o oráculo determinístico:
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-proposal/scripts/verify_scout.mjs" specs/<id>/scouts/scout_<id>.md
+   ```
+   Reprova se exceder 40 linhas ou contiver âncoras inexistentes no repositório.
 </step>
 
-<step number="3" name="Apresentação e Hard Stop Obrigatório">
-Apresente ao usuário:
-- Resumo da Spec criada (`specs/<id>/`)
-- Arquivos legados reutilizados vs novos
-- Checklist do `spec-plan.md`
-- Plano de Rollback e Critérios de Aceitação
-- Em linguagem simples, diga primeiro o que o usuário ganha, quais arquivos mudariam e como ele confere. Deixe interfaces, comandos e evidências detalhadas na spec; não esconda limitações.
+<step number="2" name="Geração dos Documentos da Spec">
+O líder consolida o plano em `specs/<id>/`:
 
-<hard_stop>
-<directive>
-PARE IMEDIATAMENTE AQUI.
-- NÃO chame nenhuma ferramenta de código nem crie arquivos fora de specs/.
-- NÃO execute comandos de modificação em src/, lib/ ou supabase/.
-- NÃO marque nenhuma task como [/] ou [x].
-- Finalize sua resposta exclusivamente informando:
-  "Plano <id> pronto. Ainda não alterei o código. Confira a proposta e, se estiver de acordo, peça /vibe-apply <id> (ou /sdd-apply <id>)."
-</directive>
-</hard_stop>
+1. **`proposal.md`**:
+   - Problema detalhado
+   - Solução proposta
+   - Especialistas envolvidos
+   - Riscos e mitigação
+
+2. **`design.md`**:
+   - Fluxo de dados e arquitetura
+   - Contratos e interfaces (copiadas do código real, sem fabricação)
+   - Mapeamento de arquivos afetados
+
+3. **`spec-plan.md`**:
+   - Divisão em tarefas atômicas atribuídas:
+     - `- [ ] [SPECIALIST:<id>] **T<n> — <título>**`
+     - `- [ ] [LEAD] **T<n> — <título>**` (para arquivos compartilhados e integração)
+   - Critérios de aceite com comando determinístico:
+     `- **Aceite (E2E Obrigatório):** <comando determinístico que testa o fluxo real de ponta a ponta (E2E, probe live ou execução física)>`
+
+4. **Sincronização de Issues (WS-B):**
+   ```bash
+   node "$HOME/.gemini/config/skills/sdd-proposal/scripts/sync_issues.mjs" <id>
+   # ou 'node tools/sdd/sdd-proposal/scripts/sync_issues.mjs <id>' se vendorizado localmente
+   ```
+   Gera issues rastreáveis no GitHub (ou em `issues.md`/`issues.json` em modo offline) com marcadores de idempotência `<!-- sdd:spec=<id> task=<n> -->`.
 </step>
-</workflow_steps>
+
+<step number="3" name="Hard Stop">
+Apresente o resumo da spec gerada, a lista de especialistas ativados, as issues criadas e PARE imediatamente.
+
+> "Spec `<id>` planejada com sucesso. Para implementar: `/sdd-apply <id>`."
+</step>
+</steps>
 </skill>

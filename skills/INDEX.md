@@ -20,6 +20,9 @@ O agente principal decide e escreve. Para risco real de duplicação, contrato i
 | **Deploy / SEO / Performance / Prod Readiness** | `deploy-production/SKILL.md` | `deploy-production/references/checklist-launch.md` |
 | **Cybersecurity & AppSec** | `security/SKILL.md` | `security/references/sentry-taint-analysis.md`, `cloudflare-adversarial.md` |
 | **Git Headless / Branches / PRs / CI-CD** | `github-ops/SKILL.md` | `github-ops/SKILL.md` |
+| **Orquestração de Workers (Alethe / Orca)** | `alethe/SKILL.md`, `orchestration/SKILL.md`, `orca-cli/SKILL.md` | `alethe/playbooks.yaml`, `alethe/references/` |
+| **Memória Obsidian & Auto-Revisão** | `obsidian/SKILL.md`, `memory-sync/SKILL.md`, `self-review/SKILL.md` | `.agent/rules/memory-protocol.md` |
+| **Landing Pages + Prompt Packs (Nano Banana / Veo 3)** | `lp-director/SKILL.md` | `lp-director/SKILL.md` |
 | **Integração legada com agy CLI (somente sob pedido)** | `agy-bridge/SKILL.md` | `scripts/spawn-agy-worker.ps1` |
 | **Debate do Conselho (Stress-Test Arquitetural)** | `council-debate/SKILL.md` | `.council/`, `agents/`, `references/debate-rules.md` (Acionado EXCLUSIVAMENTE sob demanda explícita via `/council`) |
 

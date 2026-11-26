@@ -26,7 +26,7 @@ Write-Host ""
 $syncMap = @(
     @{ Source = "skills";                Dest = "skills";                 Type = "dir"  },
     @{ Source = ".agents\agents";        Dest = "agents";                 Type = "dir"  },
-    @{ Source = ".agent\rules\ia.md";    Dest = "rules\ia.md";            Type = "file" }
+    @{ Source = ".agent\rules";          Dest = "rules";                  Type = "dir"  }
 )
 
 $totalCopied = 0
